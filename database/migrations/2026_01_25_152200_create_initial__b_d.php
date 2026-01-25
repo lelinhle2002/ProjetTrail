@@ -11,10 +11,6 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('initial__b_d', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
         Schema::create('departement', function(Blueprint $table)
         {
             $table->id();
@@ -23,18 +19,17 @@ return new class extends Migration
             $table->string('code_insee', 5)->unique();
             $table->string('iso_3166_2', 10);
             $table->geography('coordinates', subtype: 'point', srid: 4326); 
-            $table->decimal('superficie', 8, 2); // km² par ex
+            $table->decimal('superficie', 8, 2);
             $table->integer('arrondissement');
             $table->string('site_web')->nullable();
             $table->timestamps();
-            $table->increments('id');
         });
         Schema::create('village', function(Blueprint $table)
         {
             $table->id();
             $table->string('nom');
             $table->text('description');
-            $table->increments('id');
+
             $table->foreignId('montagne_id')
                   ->constrained('montagne')
                   ->cascadeOnDelete();
@@ -44,10 +39,6 @@ return new class extends Migration
             $table->id();
             $table->string('nom_animal');
             $table->text('descriptif');
-            $table->increments('id');
-            $table->foreignId('departement_id')
-                  ->constrained('departements')
-                  ->cascadeOnDelete();
         });
         Schema::create('agriculture', function(Blueprint $table)
         {
@@ -55,36 +46,40 @@ return new class extends Migration
             $table->string('nom_agriculture');
             $table->text('descriptif');
             $table->string('saison');
-            $table->increments('id');
+
             $table->foreignId('village_id')
-                  ->constrained('departements')
+                  ->constrained()
                   ->cascadeOnDelete();
         });
-        Schema::create('evenement', function(Blueprint $table)
-        {
+        Schema::create('evenements', function (Blueprint $table) {
             $table->id();
             $table->string('nom_evenement');
             $table->text('descriptif');
-            $table->increments('id');
+
             $table->foreignId('village_id')
-                  ->constrained('departements')
-                  ->cascadeOnDelete();
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->timestamps();
         });
-        Schema::create('montagne', function(Blueprint $table)
-        {
+        Schema::create('montagne', function (Blueprint $table) {
             $table->id();
             $table->string('nom');
             $table->text('descriptif');
             $table->integer('altitude');
             $table->string('roches');
-            $table->geography('coordonnee', subtype:'point', srid:4326);
+            $table->geography('coordonnee', 'point', 4326);
             $table->decimal('densite_des_arbres', 8, 2);
-            $table->foreignId('departement_id')
-                  ->foreignId('village_id')
-                  ->constrained('departements')
-                  ->constrained('village')
-                  ->cascadeOnDelete();
 
+            $table->foreignId('departement_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->foreignId('village_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->timestamps();
         });
     }
 
@@ -93,6 +88,11 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('initial__b_d');
+        Schema::dropIfExists('montagne');
+        Schema::dropIfExists('village');
+        Schema::dropIfExists('animal');
+        Schema::dropIfExists('agriculture');
+        Schema::dropIfExists('evenements');
+        Schema::dropIfExists('departement');
     }
 };
